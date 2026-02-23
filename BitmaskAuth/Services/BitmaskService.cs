@@ -5,33 +5,14 @@ using BitmaskAuth.Models;
 
 namespace BitmaskAuth.Services;
 
-/// <summary>
-/// Core bitmask operations.
-///
-/// How it works:
-///   Each permission has a fixed BitPosition (e.g. 0, 1, 2, 3 ...)
-///   A Role stores a single hex string = OR of all granted permission bits.
-///
-///   Grant  : mask |=  (1 << BitPosition)
-///   Revoke : mask &= ~(1 << BitPosition)
-///   Check  : (mask &   (1 << BitPosition)) != 0
-///
-/// Example with 4 permissions:
-///   Users.GetAll  → bit 0 → value 1
-///   Users.Create  → bit 1 → value 2
-///   Users.Update  → bit 2 → value 4
-///   Users.Delete  → bit 3 → value 8
-///
-///   Role "Editor" gets GetAll + Create + Update:
-///   mask = 1 | 2 | 4 = 7 = "7" in hex → stored in DB
-/// </summary>
+
 public class BitmaskService(AppDbContext db)
 {
 
     public async Task<Role> GrantPermissionsAsync(int roleId, IEnumerable<string> permissionNames)
     {
         var role = await db.Roles.FindAsync(roleId)
-            ?? throw new KeyNotFoundException($"Role {roleId} not found.");
+            ?? throw new Exception($"Role {roleId} not found.");
 
         var permissions = await db.Permissions
             .Where(p => permissionNames.Contains(p.Name))
@@ -39,7 +20,7 @@ public class BitmaskService(AppDbContext db)
 
         var mask = role.GetMask();
         foreach (var p in permissions)
-            mask |= p.BitValue;          // turn ON the bit
+            mask |= p.BitValue;          
 
         role.SetMask(mask);
         await db.SaveChangesAsync();
@@ -50,7 +31,7 @@ public class BitmaskService(AppDbContext db)
     public async Task<Role> RevokePermissionsAsync(int roleId, IEnumerable<string> permissionNames)
     {
         var role = await db.Roles.FindAsync(roleId)
-            ?? throw new KeyNotFoundException($"Role {roleId} not found.");
+            ?? throw new Exception($"Role {roleId} not found.");
 
         var permissions = await db.Permissions
             .Where(p => permissionNames.Contains(p.Name))
@@ -58,7 +39,7 @@ public class BitmaskService(AppDbContext db)
 
         var mask = role.GetMask();
         foreach (var p in permissions)
-            mask &= ~p.BitValue;         // turn OFF the bit
+            mask &= ~p.BitValue;        
 
         role.SetMask(mask);
         await db.SaveChangesAsync();
@@ -73,14 +54,11 @@ public class BitmaskService(AppDbContext db)
 
         if (permission == null) return false;
 
-        // Get all roles for this user, OR their masks together
         var userMask = await GetUserMaskAsync(userId);
 
-        // Check: is this permission's bit ON in the combined mask?
         return (userMask & permission.BitValue) != BigInteger.Zero;
     }
 
-    // ── Get combined mask for a user (OR of all role masks) ──────────────────
 
     public async Task<BigInteger> GetUserMaskAsync(int userId)
     {
@@ -99,7 +77,6 @@ public class BitmaskService(AppDbContext db)
         return combined;
     }
 
-    // ── Get all permission names a user has ───────────────────────────────────
 
     public async Task<List<string>> GetUserPermissionsAsync(int userId)
     {
@@ -116,7 +93,6 @@ public class BitmaskService(AppDbContext db)
             .ToList();
     }
 
-    // ── Get all permission names a role has ───────────────────────────────────
 
     public async Task<List<string>> GetRolePermissionsAsync(int roleId)
     {

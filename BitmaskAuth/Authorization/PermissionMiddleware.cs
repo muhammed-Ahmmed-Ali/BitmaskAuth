@@ -11,15 +11,13 @@ public class PermissionMiddleware(RequestDelegate next)
     {
         var endpoint = context.GetEndpoint();
 
-        // 1. Skip public endpoints
         var skipAttr = endpoint?.Metadata.GetMetadata<RequirePermissionAttribute>();
-        if (skipAttr?.Skip == true || endpoint?.Metadata.GetMetadata<AllowAnonymousAttribute>() != null)
+        if (skipAttr?.Skip == true ||endpoint?.Metadata.GetMetadata<AllowAnonymousAttribute>() != null)
         {
             await next(context);
             return;
         }
 
-        // 2. Extract JWT
         var token = ExtractBearerToken(context);
         if (token == null)
         {
@@ -28,7 +26,6 @@ public class PermissionMiddleware(RequestDelegate next)
             return;
         }
 
-        // 3. Parse userId
         if (!TryGetUserId(token, out var userId))
         {
             context.Response.StatusCode = 401;
@@ -36,11 +33,9 @@ public class PermissionMiddleware(RequestDelegate next)
             return;
         }
 
-        // 4. Resolve required permission name
         var required = ResolvePermission(endpoint, skipAttr);
-        if (required == null) { await next(context); return; }
 
-        // 5. Bitmask check — single DB query, bitwise AND in memory
+    
         var hasPermission = await bitmask.UserHasPermissionAsync(userId, required);
 
         if (!hasPermission)
@@ -71,7 +66,7 @@ public class PermissionMiddleware(RequestDelegate next)
         try
         {
             var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
-            var val = jwt.Claims.FirstOrDefault(c => c.Type == "sub" || c.Type == "userId")?.Value;
+            var val = jwt.Claims.FirstOrDefault(c=> c.Type == "userId")?.Value;
             return int.TryParse(val, out userId);
         }
         catch { return false; }

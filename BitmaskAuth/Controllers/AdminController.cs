@@ -84,10 +84,8 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
         return NoContent();
     }
 
-    // ── Grant / Revoke permissions ────────────────────────────────────────────
 
-    /// POST api/admin/roles/{roleId}/grant
-    /// Body: { "permissionNames": ["Users.GetAll", "Users.Create"] }
+
     [HttpPost("roles/{roleId}/grant")]
     [RequirePermission(skip: true)]
     public async Task<IActionResult> GrantPermissions(int roleId, [FromBody] AssignPermissionsRequest req)
@@ -108,8 +106,7 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
         catch (KeyNotFoundException ex) { return NotFound(new { error = ex.Message }); }
     }
 
-    /// POST api/admin/roles/{roleId}/revoke
-    /// Body: { "permissionNames": ["Users.Delete"] }
+   
     [HttpPost("roles/{roleId}/revoke")]
     public async Task<IActionResult> RevokePermissions(int roleId, [FromBody] AssignPermissionsRequest req)
     {
@@ -130,7 +127,7 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
     }
 
 
-    /// GET api/admin/users
+ 
     [HttpGet("users")]
     [RequirePermission(skip: true)]
     public async Task<IActionResult> GetUsers()
@@ -149,7 +146,6 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
         return Ok(users);
     }
 
-    /// POST api/admin/users/{userId}/roles
     [HttpPost("users/{userId}/roles")]
     public async Task<IActionResult> AssignRole(int userId, [FromBody] AssignRoleRequest req)
     {
@@ -166,7 +162,7 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
         return Ok(new { userId, role = role.Name });
     }
 
-    /// DELETE api/admin/users/{userId}/roles/{roleName}
+  
     [HttpDelete("users/{userId}/roles/{roleName}")]
     public async Task<IActionResult> RevokeRole(int userId, string roleName)
     {
@@ -180,7 +176,6 @@ public class AdminController(AppDbContext db, BitmaskService bitmask) : Controll
         return NoContent();
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private static string ToBinary(BigInteger mask)
     {

@@ -58,8 +58,8 @@ public class AuthController(AppDbContext db, JwtService jwt, BitmaskService bitm
             user.Username,
             user.Email,
             Permissions = permissions,
-            MaskHex     = userMask.ToString("X"),   // e.g. "1D"
-            MaskBinary  = Convert.ToString((long)userMask, 2).PadLeft(permissions.Count, '0') // e.g. "011101"
+            MaskHex     = userMask.ToString("X"),   
+            MaskBinary  = Convert.ToString((long)userMask, 2).PadLeft(permissions.Count, '0') 
         });
     }
 }

@@ -3,18 +3,7 @@ using BitmaskAuth.Authorization;
 
 namespace BitmaskAuth.Controllers;
 
-/// <summary>
-/// Auto-assigned bits (by alphabetical order of Module then Action):
-///   bit 0 → Orders.Create
-///   bit 1 → Orders.GetAll
-///   bit 2 → Orders.GetById
-///   bit 3 → Orders.Ship
-///   bit 4 → Products.Create
-///   bit 5 → Products.Delete
-///   bit 6 → Products.GetAll
-///   bit 7 → Products.GetById
-///   bit 8 → Products.Update
-/// </summary>
+
 
 [ApiController]
 [Route("api/[controller]")]
@@ -62,7 +51,7 @@ public class OrdersController : ControllerBase
     public IActionResult Ship(int id)
         => Ok(new { message = $"Order {id} shipped" });
 
-    // Public — no permission needed
+   
     [HttpGet("health")]
     [RequirePermission(skip: true)]
     public IActionResult Health() => Ok("ok");
